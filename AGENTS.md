@@ -164,8 +164,15 @@ node %DSH_CONFIG%\persona\progressCheck.mjs
 - **shell 纪律**：每次调用是新进程，`cd` 不跨调用生效，用 `cd <path> && <cmd>` 或传 workdir。
 - **PowerShell 写文件**：`cd` 不影响 .NET 静态方法的路径解析（按进程初始目录），必须用绝对路径；`Set-Content` 写 CRLF 会让 git diff 虚增，归一 LF 用
   `[System.IO.File]::WriteAllText($p, $t.Replace("`r`n","`n"), (New-Object System.Text.UTF8Encoding($false)))`。
-- **git 推送**：环境 `NO_PROXY=*` 会让 git 绕过代理直连失败，必须
-  `git -c http.proxy=socks5h://127.0.0.1:1080 push origin main`。
+- **git 推送（2026-11-26 实测，旧的 socks5 写法已失效）**：本机没有可用代理端口
+  （7890/7891/7897/7899/1080/10808/10809 全 closed，只有 Clash helper 服务在跑、内核没起）。
+  `github.com:443` 直连会 `Recv failure: Connection was reset` 或 21 秒超时；
+  `ssh.github.com:443` TCP 能通但本机公钥没注册到账号（`Permission denied (publickey)`）。
+  **可用通道是 `api.github.com`（直连 http=200）**：`gh` 已登录 zmjde（token 在 keyring，scopes 含 `repo`），
+  用 Git Data API 三步推送 —— `POST /git/trees`（每个条目内联 `content`，带 `base_tree`）
+  → `POST /git/commits`（`tree` + `parents`）→ `PATCH /git/refs/heads/main`（`sha` + `force:false`）。
+  这样推上去的 commit sha 由 GitHub 生成，与本地不同但 **tree 完全一致**；
+  网络恢复后 `git fetch origin && git reset --hard origin/main` 即可对齐。
 
 ---
 
