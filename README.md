@@ -66,7 +66,31 @@ presets/
     liangshen/                  # 梁神模式工程纪律的实现模块
 adapters/
   *.md                          # 各 agent 的接入说明
+tools/                          # 把规矩变成可执行检查的两个脚本
+  loadPersona.mjs               # 打印人设指纹与索引；--check 校验人设与 preset prefix 是否漂移
+  progressCheck.mjs             # 审计会话里的进度汇报，跳号/超时/零汇报即退出码 1
 ```
+
+`tools/` 下两个文件是指向 `%DSH_CONFIG%\persona\` 的**硬链接**（Windows `New-Item -ItemType HardLink`），同一份内容两个路径，改任一处即同步，不会漂移。
+
+## 为什么规矩要配脚本
+
+写在文档里的规矩是一张纸条：没人照做也没人发现。`tools/` 把两条最容易被跳过的规矩变成确定性检查。
+
+| 规矩 | 光写字的问题 | 脚本怎么挡住 |
+|---|---|---|
+| 每轮读最新人设 | 我数不出自己漏了哪轮；preset prefix 还是会话建立时的旧快照 | `loadPersona.mjs --check` 比对文件与 preset prefix，不一致 exit 1 |
+| 每 3 分钟带计数器报进度 | 我数不出自己漏了几次，也判断不了间隔 | `progressCheck.mjs` 解析会话日志，跳号/超时/零汇报 exit 1 |
+
+```bash
+node tools/loadPersona.mjs --check      # 人设一致性
+node tools/progressCheck.mjs            # 审计最新会话
+node tools/progressCheck.mjs --list     # 列出可审计的会话
+node tools/progressCheck.mjs --stdin    # 审计任意文本
+```
+
+`progressCheck.mjs` 解析 `session.v4.jsonl.zstd` 时踩过四个坑，都已固化在代码注释里：会话是**一行一帧的多帧 zstd**（`zstdDecompressSync` 只解第一帧，2.3 MB 文件只解出 193 B 的 header）；流式解压遇到第二帧报 `Unknown frame descriptor`；必须按 `28b52ffd` 魔数切帧逐帧解；只认 `assistant/message` 里 `type:"text"` 的块首匹配（`reasoning` 草稿和 `tool-call` 参数里贴的样例都不是汇报）。
+
 
 ## 安装位置
 
