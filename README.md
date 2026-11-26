@@ -76,11 +76,34 @@ adapters/
 
 | 层 | 位置 | 加载方式 | 放什么 |
 |---|---|---|---|
-| **规矩** | `%DSH_CONFIG%\persona\rules.md` | `dsh-persona-panel` 注册为 `persona-global` 段，**每次组装提示词都重读** | 每轮必读的硬约束：凭证查询、目标与流程、提问方式 |
-| **人设** | 本仓库 `presets/generic/PERSONA.md` | DSH preset 的 `prefix` 字段，会话建立时装配 | 思考纪律、工程原则、沟通风格、执行边界 |
+| **规矩** | `%DSH_CONFIG%\persona\rules.md` | `dsh-persona-panel` 注册为 `persona-global` 段，`text: () => renderSection(state)` 是函数，**每次组装提示词都重读** | 每轮必读的硬约束：凭证查询、进度汇报、目标与流程、提问方式 |
+| **人设** | 本仓库 `presets/generic/PERSONA.md` | DSH preset 的 `prefix` 字段，**只在会话建立时装配** | 思考纪律、工程原则、沟通风格、执行边界 |
 | **按需文件** | 本仓库 `presets/generic/*.md` | 任务匹配时读取 | 工程原则、写作规范、工作流、知识库 |
 
-规矩优先处理操作细则（凭证、目标、提问），人设优先处理思考与工程纪律，两者冲突时以更具体的那条为准。
+规矩优先处理操作细则（凭证、目标、提问、进度），人设优先处理思考与工程纪律，两者冲突时以更具体的那条为准。
+
+### 人设的新鲜度：每轮都要读
+
+**这是必须知道的机制限制**：`prefix` 是会话建立时的快照，**旧会话的新消息不会自动用上改动后的人设**。rules.md 因为注册成函数段，反而每轮都重读。
+
+所以「每轮读最新人设」不能靠模型自觉，给它一条确定性命令：
+
+```bash
+node %DSH_CONFIG%\persona\loadPersona.mjs --brief    # 指纹 + 章节索引 + 同步状态（省上下文）
+node %DSH_CONFIG%\persona\loadPersona.mjs            # 人设全文 + 配套文件索引
+node %DSH_CONFIG%\persona\loadPersona.mjs --check    # 只校验漂移，不一致退出码 1
+```
+
+规矩第一节要求每轮先读规矩、再跑这个命令，**新旧会话一律以该次读到的为准**。
+
+### 改人设的四步同步
+
+1. 写 `presets/generic/PERSONA.md`
+2. 同步 `presets/dsh/cordis.patch.yml` 的 `prefix`（YAML 缩进 16 空格）
+3. 同步 `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou\cordis.patch.yml`
+4. 跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --check`，必须返回 `synced`
+
+第 4 步是硬门禁，漂移会以退出码 1 暴露出来，不靠肉眼比对。
 
 ### 凭证库（不在本仓库）
 
