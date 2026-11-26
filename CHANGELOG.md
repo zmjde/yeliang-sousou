@@ -1,5 +1,50 @@
 # 修订记录
 
+## 2026-11-26 (10)
+
+把「进度汇报」从**事后审计**升级成**事前拦截**：写 `dsh-clock-guard` 插件，让每次工具返回都自带一行「距上次汇报 N 秒」。上一节刚证明「光写规矩不管用」——脚本能事后抓我，却拦不住我继续往下跑。
+
+### 1. 为什么事后审计不够
+
+`progressCheck.mjs` 只能在长任务结束后告诉我「你违规了」。真实发生过两次：第 7 到第 8 次间隔 211 秒；之后又从 21:57:39 静默到 22:03:18。更关键的是，系统自己用 `Elapsed since the preceding step context: 10m 17s` 主动提醒过我两次，我看到了还是继续连跑工具。
+
+所以缺的不是提醒，是**每次工具返回时都摆在眼前的证据**。这需要一个能在工具返回链路上改写结果的东西。
+
+### 2. 否定的路径（不要再试）
+
+- **pwsh profile 方案已死**：DSH 用 `pwsh -NoProfile -NonInteractive -Command` 启动（`[Environment]::CommandLine` 原文可见 `-NoProfile`），profile.ps1 根本不加载。写入 `%USERPROFILE%\Documents\PowerShell\profile.ps1` 后实测无效，已删除。
+
+### 3. 落点：`tools/post-execute`
+
+DSH 的 `tools/post-execute` 是 waterfall，签名（`@deepseek-ai/dsh-tools/src/events.ts`）：
+
+```ts
+'tools/post-execute'(this: Scoped<ToolsService>, exec: ToolExecution, result: Readonly<ToolExecutionResult>, next: () => Promise<PostToolDecision>): Promise<PostToolDecision>
+```
+
+描述是「Accept, replace, enrich, or block a normalized dispatch result」，正好能在结果里追加内容。两个必须绕开的约束（`lib/pipeline.js`）：
+
+- `:682` `accept` 决策不能同时带 `content` 和 `value`，否则抛 `TypeError` → 遇到 `value` 变体必须原样放行。
+- `:685` 失败结果不能替换 `value`。
+
+### 4. 插件行为
+
+- 订阅 `session/created` 重置基准、`session/event` 检测 `assistant/message` 里的合法汇报并重置、`tools/post-execute` 先 `await next()` 再判断追加。
+- 判据与 `progressCheck.mjs` 完全一致：只认 `block.type === 'text'`，块首锚定 `/^\s*进度\s*[（(]\s*([^，,）)]+?)\s*[，,]\s*第\s*(\d+)\s*个\s*3\s*分钟\s*[）)]/`。`reasoning` 是草稿、`tool-call.arguments` 是我写的脚本，都不算。
+- 超 `thresholdSeconds`（180）追加普通警告；超 `escalateSeconds`（600）措辞升级为「红线」。
+- 警告四行：已静默多久 → 「这条工具结果之后必须立刻输出一条进度汇报再调下一个工具」→ 格式 → 下一个计数器应该是第几次。
+- 行为日志 `%DSH_CONFIG%\clock-guard\events.jsonl`，三类记录 `arm` / `report` / `warn`。
+
+### 5. 验证（真实产物）
+
+- 单元测试 16 项全 PASS（块首匹配 / reasoning 不算 / 中段引用不算 / 半角括号 / 升级措辞 / `value` 变体不动 / `block` 决策不动等）。
+- **端到端**：23:16:05 起跑 `Start-Sleep -Seconds 200`，23:19:25 返回，工具结果末尾真的多出 `⏰ [CLOCK] 距上次进度汇报 3 分 21 秒，超过 3 分钟上限。`
+- 日志四条记录对得上：`arm`(15:15:04) → `report`(15:16:04, count 3) → `warn`(15:19:25, elapsedSeconds 201) → `report`(15:19:44, count 4)。
+
+### 6. 两道防线的分工
+
+插件管「下一次工具调用前必须写」，脚本管「已经写过的这批合不合规」。插件不检查内容是否带数字 —— 内容质量仍归脚本与自觉。
+
 ## 2026-11-26 (9)
 
 把「每 3 分钟带计数器报进度」从文档条文变成可执行检查：写完 `progressCheck.mjs` 后它立刻抓到我自己的两次真实违规；顺手修掉了上一版格式无计数器、无法自我审计的根因。
@@ -86,7 +131,7 @@
 - 位置 `%DSH_CONFIG%\credentials\devices.json`，**不在 git 仓库内**（`git check-ignore` 证实 `%DSH_CONFIG%\credentials\devices.json: outside repository`）。
 - 收录 6 台设备 1 个服务：iKuai 主网关、iStoreOS 旁路由、飞牛 fnOS NAS、群晖 DSM 8600T、AdGuardHome、6.00p.net 果冻面板、Lucky 反向代理。凭证来源为历史会话，已标注每条的确认状态。
 - 记录 5 项待补充字段（群晖密码明文、飞牛 SSH root 密码、Lucky 面板账号、两台设备的内网 IP、其他未检索到的设备）。
-- **内网可达验证**：`\\192.168.36.1\<盘符>$\<配置根>\credentials` → `True`。
+- **内网可达验证**：通过内网 SMB 路径（`\\<内网地址>\<盘符>$\<配置根>\credentials`）访问 → `True`。
 - **外网不可达验证**：SMB 445 的文件共享防火墙规则仅 `Private` 配置文件生效；`cloudflared`（PID 13368）只转发 `http://127.0.0.1:18789`，不涉及 445 或该目录。
 - **ACL 加固**：`icacls /inheritance:r` 移除继承，再移除 `Authenticated Users`、`Users`、`Everyone`、`NETWORK`，最终只剩 `NT AUTHORITY\SYSTEM`、`BUILTIN\Administrators`、`%COMPUTERNAME%\%USERNAME%` 三个身份。目录与文件都做了同样处理。
 - 仓库 `.gitignore` 追加第二道防线：`credentials/`、`credentials.json`、`devices.json`、`*.credential`、`*.credentials`、`secrets.json`。
