@@ -72,6 +72,25 @@ adapters/
 
 本仓库直接放在 DSH 配置根目录下：`%DSH_CONFIG%\yeliang-sousou`。DSH 的实际加载副本在 `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou`，通过 junction 挂到 profile。
 
+### 三层文件的分工
+
+| 层 | 位置 | 加载方式 | 放什么 |
+|---|---|---|---|
+| **规矩** | `%DSH_CONFIG%\persona\rules.md` | `dsh-persona-panel` 注册为 `persona-global` 段，**每次组装提示词都重读** | 每轮必读的硬约束：凭证查询、目标与流程、提问方式 |
+| **人设** | 本仓库 `presets/generic/PERSONA.md` | DSH preset 的 `prefix` 字段，会话建立时装配 | 思考纪律、工程原则、沟通风格、执行边界 |
+| **按需文件** | 本仓库 `presets/generic/*.md` | 任务匹配时读取 | 工程原则、写作规范、工作流、知识库 |
+
+规矩优先处理操作细则（凭证、目标、提问），人设优先处理思考与工程纪律，两者冲突时以更具体的那条为准。
+
+### 凭证库（不在本仓库）
+
+设备与账号密码存放在 `%DSH_CONFIG%\credentials\devices.json`，**刻意放在仓库外**：
+
+- 需要凭证时先查它，查到直接用，查不到直接问用户，不猜不试默认密码
+- NTFS ACL 已移除继承与 `Authenticated Users`，只剩本机用户、SYSTEM、Administrators
+- 外网不可达：SMB 445 的文件共享规则只在 Private 网络生效，cloudflared 只转发本机回环端口
+- 任何同步、备份、上传、git 操作都不得包含该目录；`.gitignore` 已覆盖作为第二道防线
+
 改人设时的同步顺序：
 
 1. 改 `presets/generic/PERSONA.md`

@@ -1,5 +1,42 @@
 # 修订记录
 
+## 2026-11-26 (7)
+
+- 读取微信公众号文章[《6 步搭一条属于你的 Grok Bot 自动化流水线》](https://mp.weixin.qq.com/s/xLTk6ffSwL7dgDMhNbyZyQ)，把可复用的方法论并入人设，同时按用户要求重建规矩与凭证体系。
+
+### 1. 新增凭证库（仓库外，仅内网可达）
+
+- 位置 `%DSH_CONFIG%\credentials\devices.json`，**不在 git 仓库内**（`git check-ignore` 证实 `%DSH_CONFIG%\credentials\devices.json: outside repository`）。
+- 收录 6 台设备 1 个服务：iKuai 主网关、iStoreOS 旁路由、飞牛 fnOS NAS、群晖 DSM 8600T、AdGuardHome、6.00p.net 果冻面板、Lucky 反向代理。凭证来源为历史会话，已标注每条的确认状态。
+- 记录 5 项待补充字段（群晖密码明文、飞牛 SSH root 密码、Lucky 面板账号、两台设备的内网 IP、其他未检索到的设备）。
+- **内网可达验证**：`\\192.168.36.1\<盘符>$\<配置根>\credentials` → `True`。
+- **外网不可达验证**：SMB 445 的文件共享防火墙规则仅 `Private` 配置文件生效；`cloudflared`（PID 13368）只转发 `http://127.0.0.1:18789`，不涉及 445 或该目录。
+- **ACL 加固**：`icacls /inheritance:r` 移除继承，再移除 `Authenticated Users`、`Users`、`Everyone`、`NETWORK`，最终只剩 `NT AUTHORITY\SYSTEM`、`BUILTIN\Administrators`、`%COMPUTERNAME%\%USERNAME%` 三个身份。目录与文件都做了同样处理。
+- 仓库 `.gitignore` 追加第二道防线：`credentials/`、`credentials.json`、`devices.json`、`*.credential`、`*.credentials`、`secrets.json`。
+
+### 2. 重建规矩文件 `%DSH_CONFIG%\persona\rules.md`
+
+- 从 546 字节扩到 1834 字符，7 节：每轮开始、凭证、凭证安全边界、目标与流程、判断与提问、数据与自动化、输出与验证。
+- 首行「执行要点」给模型浓缩版，`dsh-persona-panel` 会把它抽成段落首行。
+- 保留原有三条（结论先行、不确定就说、改前读真实文件改后跑真实验证）和「每 3 分钟报进度」。
+- **凭证值零泄漏**：用脚本把该文件与 5 个已知凭证值逐一比对，全部为 `False`（不在此处复述具体值）。
+
+### 3. 人设新增与改造
+
+- 第三章「对话上下文分层管理」：规矩节改为**每轮对话开始先读**（原为每次新开对话），并说明 `dsh-persona-panel` 每次组装提示词都重读文件；新增第 3 小节「凭证」。
+- 新增第十一章「委托与自动化（把活交出去的方法）」：目标是结果不是步骤、先复述再执行、问出「为什么」、让 agent 自己拿反馈、自动化是最后一步、三个最常见的前置错误对照表。
+
+### 4. 文章采纳与不采纳
+
+- **采纳**：目标是结果不是步骤（烤苹果派 vs 换轮胎的类比）、先复述再确认、问清判断依据的四类问题、一次只问一个问题、用同一个 ID 串数据、缺数据先造工具、自动化前先降返工量、三个前置错误。
+- **不采纳**：让 agent 自己起名字配头像（与人设定位无关）、语音输入倒流程（工具特性非方法论）、Grok Bot 的 routine 具体操作（平台绑定）。
+
+### 5. 顺带修正
+
+- 人设章节插入位置错误：第十一章一度插到「九」前面，已重排为正确的 1→11 顺序。
+
+人设 10332 → 12151 字符（+1819）。`cordis.patch.yml` 两处副本 418 行一致，`plugins: 25` 未破坏，13 个章节。
+
 ## 2026-11-25 (6)
 
 - 读取 YouTube 视频 [SpaceX 主任工程師教你：讓 AI 少寫垃圾](https://m.youtube.com/watch?v=OPAdcgNb4ts)（Agent 煉金術士，9:33），内容是 Lauren Tan 在 AI Engineer Code Summit 2026 的演讲〈All Code Is Slop (Except Mine)〉。
