@@ -1,5 +1,49 @@
 # 修订记录
 
+## 2026-11-26 (11)
+
+查清 AGENTS.md 的真实加载语义，并修掉第 0 章一句与代码矛盾的话。
+
+### 1. 用户的疑问
+
+「AGENTS.md 确认一下有没有默认都加载，而且不管是旧会话还是新会话。」
+
+### 2. 代码级证据
+
+`@deepseek-ai/dsh-agent-instructions/lib/index.js`（64970 B）：
+
+- `L17` `DEFAULT_INSTRUCTION_FILE_CANDIDATES = ["AGENTS.md", "CLAUDE.md"]` —— 默认候选，无需配置。
+- `L555-572` `userGlobalRoots()` 返回两个全局根：`dshHome`（`DSH_HOME`）与 `agentsHome`（默认 `~/.agents`）。
+- `L730-746` 先探这两个根下的 `AGENTS.md`，`L747-749` 再沿 `projectRoot → cwd` 逐级发现。
+- **全文没有 `fs.watch` / `chokidar` / `FSWatcher`** —— 不是文件监听驱动。
+- 热更新在 `L1480-1498` 的 `agent/pre-step`：每步重新 `compose()`，摘要不同就 `toSpliced` 插一条新消息，走 `L285-287` 的文案 `Updated instructions from: <path>` + 「以新内容替换旧内容」。
+
+### 3. 会话日志证据
+
+扫全部 14 个会话（`%DSH_CONFIG%\sessions\--G-DSH--\<sid>\session.v4.jsonl.zstd`，多帧 zstd 按 `28b52ffd` 切分逐帧解压）：
+
+| 会话 | 最后写入 | 初始注入 | 中途更新 |
+|---|---|---|---|
+| `369f24e9`（11-23 创建的老会话） | 11-26 23:40 | 1 | 1 |
+| `380d54d0`（本会话） | 11-26 23:45 | 1 | 3 |
+| 其余 12 个 | 全部早于 AGENTS.md 创建（11-26 22:16） | 0 | 0 |
+
+结论：**默认加载；旧会话续跑同样补注入；文件改动在下一步自动热更新**。12 个 0/0 是「文件当时还不存在」，不是「不加载」。
+
+判据的坑：注入文本里的路径是**字面量占位符 `$DSH_HOME`**，不是展开后的 `%DSH_CONFIG%`。前两次扫描用展开路径，得 0 命中。
+
+### 4. 修掉的事实错误
+
+第 0 章第 3 条原文「系统提示词里的副本是会话建立时的快照，旧会话不会自动更新」—— 与代码和日志都矛盾。改为准确语义（注入消息、每步重读比对、老会话也补）。第 10 章表格里 AGENTS.md 那行的「生效时机」同步改。
+
+`persona\rules.md` L36 说的是 **preset prefix** 的旧会话不刷新，那一条是准确的，不动。
+
+### 5. 落地
+
+- `%DSH_CONFIG%\yeliang-sousou\AGENTS.md`、`%DSH_CONFIG%\AGENTS.md`、`%DSH_BACKUP%\AGENTS.md` 三处哈希统一 `54F447AFCCED64B8`（14433 B，CRLF=0）。
+- 改完文件后，下一步上下文里立即出现 `Updated instructions from: $DSH_HOME/AGENTS.md`，正文即新版 —— 当场验证热更新链路。
+
+---
 ## 2026-11-26 (10)
 
 把「进度汇报」从**事后审计**升级成**事前拦截**：写 `dsh-clock-guard` 插件，让每次工具返回都自带一行「距上次汇报 N 秒」。上一节刚证明「光写规矩不管用」——脚本能事后抓我，却拦不住我继续往下跑。

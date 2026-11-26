@@ -12,7 +12,7 @@
 
 1. 读本文件。
 2. 跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --brief` 取人设指纹与章节索引；需要正文时去掉 `--brief`。
-3. **系统提示词里的副本是会话建立时的快照，旧会话不会自动更新。** 手上内容与文件不一致时以文件为准，并说一句「已切到最新版」。
+3. **本文件不是系统段，是 `dsh-agent-instructions` 注入的消息**（`Instructions from: $DSH_HOME/AGENTS.md`）。它在**每一步**重新读盘比对摘要：改了文件，下一步就追加一条 `Updated instructions from:` 并声明「以新内容替换旧内容」；老会话续跑时同样会补上，不需要新开会话。手上有多个版本时取最后一条注入的。
 
 ---
 
@@ -215,7 +215,7 @@ node %DSH_CONFIG%\persona\progressCheck.mjs
 |---|---|---|---|
 | persona-global 段 | `%DSH_CONFIG%\persona\rules.md`（`dsh-persona-panel` 注册，`order: 12`） | 每次组装提示词都重读文件，**改完立刻生效** | 只放「每轮必须照做」的短清单 |
 | preset prefix | `presets/dsh/cordis.patch.yml` 的 `prefix` 块 | **只在会话建立时装配一次**，旧会话不刷新 | 人设正文（野良搜搜 + 梁神模式） |
-| AGENTS.md | 本文件 | 会话建立时按 project root → cwd 逐级发现 | 个人全局协作契约 |
+| AGENTS.md | 本文件 | **每一步重读比对**：新建会话首次注入，之后每次变更都以 `Updated instructions from:` 追加；老会话续跑同样补上 | 个人全局协作契约 |
 
 **判断方法**：内容变了要立刻对所有会话生效 → 写 `rules.md`；需要完整人设背景 → 写 preset prefix；跨项目通用的协作约定 → 写本文件。
 
