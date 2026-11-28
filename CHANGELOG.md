@@ -44,7 +44,7 @@
 
 ### 5. 可移植性验证
 
-`AGENTS.md` 里本机路径残留全部为 0：`%DSH_CONFIG%` / `%DSH_BACKUP%` / `%USERPROFILE%` / `ego-browser` / `clock-guard` / `progressCheck` / `loadPersona` / `devices.json` / `cloudflared` / `NTFS` / `192.168.*` / token 前缀 / `socks5` 逐个 grep 均 0 命中。
+`AGENTS.md` 里本机路径残留全部为 0：`%DSH_CONFIG%` / `%DSH_BACKUP%` / `%USERPROFILE%` / `ego-browser` / `clock-guard` / `progressCheck` / `loadPersona` / `devices.json` / `cloudflared` / `NTFS` / 内网网段前缀 / token 前缀 / `socks5` 逐个 grep 均 0 命中。
 
 保留 5 处 `LOCAL.md` 指针与 1 处 `WRITING-RULES.md` 指针——指向独立文件而非本机绝对路径，缺失时不影响主干可读。
 
