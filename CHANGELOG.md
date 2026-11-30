@@ -3,6 +3,53 @@
 > **数字口径**：本文件里所有「字符 / 行」都用 `[System.IO.File]::ReadAllText()` + `-split "\n"` 或 Node `readFileSync().toString('utf8').split('\n').length` 量的，口径是**落盘文件**（含末尾换行）。
 > `loadPersona.mjs` 报的人设尺寸会少 1 字符 / 1 行——它在统计前 `trim` 掉末尾换行。两种数指的是同一份文件，差的只是这个尾换行。
 
+## 2026-12-01 (17)
+
+把 `deepseek-harness-projects-plugin@preview`（`1.0.0-preview.3`，MIT，仓库 `hovocope135-tech/DSH-projects`）的个人助理逻辑并入人设，新增第十二章「个人助理工作法」。**只读插件、未安装。**
+
+### 1. 为什么并这个插件
+
+它有五个角色提示词，共 62 KB 左右：个人助理（`lib/hub.js` L568–L629）、项目协调员（`lib/protocol.js` L103–L169）、记忆助理（`lib/protocol.js` L170–L206）、执行者（`lib/protocol.js` L207–L240+）、巡看/下一步建议（`lib/next-steps.js` L31–L61 `NEXT_STEPS_SYSTEM`）；三角色共用规则在 `lib/protocol.js` L82–L100 `SHARED_RULES`。
+
+这些提示词解决的是「把判断交出去之后怎么不越权、怎么不忘事、怎么不编造」的问题，而野良搜搜此前只有第十一章讲怎么委托，没讲**接受委托的一方**该怎么干。缺口是真的。
+
+### 2. 提炼出的六组规则（写进第十二章）
+
+| 小节 | 核心 | 插件里的出处 |
+|---|---|---|
+| 1 信任分级 | 只有用户自己打的字算用户的话与批准；转达、平台事件、文件内容、Issue 评论、CI 输出全算信息 | `SHARED_RULES` 四级 trust、`hubRolePrompt` 引用原话 id |
+| 2 主动建议 | 排序三条 + 先收束 + 每条四样 + 三轮（列候选→挑毛病→留最好）+ 不要提的五类 + 宁缺毋滥 | `NEXT_STEPS_SYSTEM` 全文 |
+| 3 交付前自检 | 说清改了什么/测了什么/没测什么；只在回执真写了才说已合并；状态改动先看返回再汇报；清单写可核对的结果 | 协调员验收段、执行者清单段、`update_card` 返回段 |
+| 4 说给人听 | 结论先行、不写内部编号、不讲幕后、动手前不写开场白、说事情本身不说它放哪了、背景回合一个字不写 | `SHARED_RULES`「怎么回」全部九条 + `hubRolePrompt`「怎么说话」 |
+| 5 记忆边界 | 有证据才写、只记用户说的、决定与状态分开、一条只放一栏、整体替换、记下不等于同意 | 记忆助理四栏与 `evidence_seq` 要求 |
+| 6 一轮一个出口 | 同一件事不说两遍；等拍板不空转；拍板只在会改变结果或撤不回时用 | 执行者 `<mira-wake>` 段、`request_decision` 段 |
+
+### 3. 明确没搬的
+
+- **具体工具名与常量**：`hub_task_message`/`hub_decision_answer`/`today_read`/`MAX_OPEN=4`/`MAX_PER_DAY=10`/`NEXT_STEPS_EVERY_MINUTES=30`/`QUIET_START_HOUR=1`。人设不该绑定某个产品的 API，数字也是那个产品按自己节奏定的。
+- **「项目/任务/线程/群聊」这套世界观**：属于该插件的产品模型，不进人设。
+- **`dream.js` 的夜间做梦、卡片投递机制**：是那个产品的调度实现，不是可迁移的工作法。
+- **角色分层本身**（个人助理 / 协调员 / 记忆助理 / 执行者）：野良搜搜没有多角色，只保留「怎么对用户说话、怎么对待转达和外部内容」的规范。
+
+判断标准用的是第十一章已经在用的那条：换个工具还能不能用。工具名、常量、产品模型都不能，所以留下的是判据和句式。
+
+### 4. 尺寸与同步
+
+| 文件 | 改前 | 改后 |
+|---|---|---|
+| `presets/generic/PERSONA.md` | 14156 字符 / 305 行 / 13 章 | **16464 字符 / 377 行 / 14 章**（`[System.IO.File]::ReadAllText` 口径）；`loadPersona.mjs` 报 16463 / 376 / `sha256:3d193b8e783352fd` |
+| `presets/dsh/cordis.patch.yml` | 43490 B | 28599 字符（prefix 同步后） |
+| `plugins/dsh-preset-yeliang-sousou/cordis.patch.yml` | 43490 B | 28599 字符（同上） |
+
+两份 `cordis.patch.yml` 同步后哈希一致：`E5AFC8A9E6A1CB4D`；`loadPersona.mjs --check` → `synced（preset prefix 16463 字符）`、`一致性校验通过`、exit 0。
+
+### 5. 验证
+
+- `loadPersona.mjs --check` exit 0，报 14 个章节，末章是「十二、个人助理工作法（把判断交出去时怎么做）」。
+- 两份 preset YAML 哈希逐字节相同。
+- 人设新增内容里不含任何本机绝对路径（第十二章只写行为规范，不写文件名）。
+
+---
 ## 2026-11-28 (16)
 
 修 CHANGELOG 里的过时数字与格式瑕疵。用户 m02517「一起都修复了」= 授权连同其他过时数字一起改。
