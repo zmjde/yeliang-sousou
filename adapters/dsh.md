@@ -37,7 +37,7 @@ presets/dsh/
 
 ## 人设正文位置
 
-`cordis.patch.yml` 里 `plugins[0].config.prefix` 就是人设全文，内容与 `presets/generic/PERSONA.md` **逐字一致**（字符数不写死，以 `node %DSH_CONFIG%\persona\loadPersona.mjs --check` 返回 `synced` 为准）。改人设时两处都要改，否则两个入口会漂移。
+`cordis.patch.yml` 里 `plugins[0].config.prefix` 就是人设全文，内容与 `presets/generic/PERSONA.md` **逐字一致**（字符数不写死，以 `node %DSH_CONFIG%\persona\loadPersona.mjs --check` 返回 `synced` 为准）。改人设后由同步脚本一次更新两份 cordis 的 `prefix`（仓库版与活插件版），再跑 `--check` 确认；手动改容易漏。
 
 ## 与其它 agent 的差异
 

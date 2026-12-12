@@ -111,7 +111,7 @@ node tools/progressCheck.mjs --stdin    # 审计任意文本
 
 ### 人设的新鲜度：每轮都要读
 
-**这是必须知道的机制限制**：`prefix` 是会话建立时的快照，**旧会话的新消息不会自动用上改动后的人设**。rules.md 因为注册成函数段，反而每轮都重读。
+**这是必须知道的机制限制**：`prefix` 是会话建立时的快照，**旧会话的新消息不会自动用上改动后的人设**。`rules.md` 也不常驻：当前 profile 没装 `dsh-persona-panel`，靠「每轮先读本文件」手动加载；装了才会注册成函数段自动重读。
 
 所以「每轮读最新人设」不能靠模型自觉，给它一条确定性命令：
 
@@ -123,12 +123,13 @@ node %DSH_CONFIG%\persona\loadPersona.mjs --check    # 只校验漂移，不一�
 
 规矩第一节要求每轮先读规矩、再跑这个命令，**新旧会话一律以该次读到的为准**。
 
-### 改人设的四步同步
+### 改人设的五步同步
 
 1. 写 `presets/generic/PERSONA.md`
 2. 同步 `presets/dsh/cordis.patch.yml` 的 `prefix`（YAML 缩进 16 空格）
 3. 同步 `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou\cordis.patch.yml`
 4. 跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --check`，必须返回 `synced`
+5. 提交：`git add -A`，再 `git commit`；提交信息写清这一轮改了哪几条规则，未提交的改动不算基线
 
 第 4 步是硬门禁，漂移会以退出码 1 暴露出来，不靠肉眼比对。
 
