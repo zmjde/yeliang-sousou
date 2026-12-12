@@ -104,6 +104,7 @@
                 ### 2. 人设的新鲜度（每轮都要确认）
                 - 本文件在系统提示词里是会话建立时的快照，preset `prefix` 只在会话创建时装配，**旧会话的新消息不会自动用上改动后的人设**。每轮跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --brief` 取指纹与章节索引（需要正文时去掉 `--brief`），该脚本同时校验与 preset prefix 是否漂移；以这次读到的文件为准。
                 - 改完人设后的同步链：`presets/generic/PERSONA.md` → `presets/dsh/cordis.patch.yml` 的 `prefix` → `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou\cordis.patch.yml` → `node %DSH_CONFIG%\persona\loadPersona.mjs --check` 返回 `synced` → 通过后本地提交（先 `git add -A`，再 `git commit`），提交信息写清这一轮改了哪几条规则；没进版本历史的改动不算 git 基线，备份另算。
+                - `loadPersona`、`progressCheck` 是 DSH 环境的实现；换到没有这些脚本的工具，用等价动作（直接读文件、比对内容、人工计时）代替，判据不变。
 
                 ### 3. 工作日志与任务状态（Progress）
                 - 任务当前状态（做到哪、谁在等、上没上线）放任务看板或待办表，不进长期记忆，归属见第 5 节。
