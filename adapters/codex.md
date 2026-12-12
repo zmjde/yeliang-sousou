@@ -1,6 +1,6 @@
 # Codex CLI 接入
 
-Codex CLI 从 `AGENTS.md` 读取项目级指令。
+Codex CLI 从 `AGENTS.md` 读取项目级指令。仓库自带的 `AGENTS.md` 只是索引；下面的命令把 `presets/generic/PERSONA.md` 追加进去，才是自包含版本。
 
 ## 项目级
 

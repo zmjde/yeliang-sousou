@@ -19,7 +19,7 @@
 presets/dsh/
   package.json          # bundle 声明
   cordis.patch.yml      # 预设注册：persona prefix + 25 个插件挂载
-  liangshen/            # 梁神模式运行时模块
+  liangshen/            # 工程铁律的运行时模块（上游包副本）
     agent.cordis.yml    # 完整 preset 定义（含工具编目、分页策略）
     minimal-prompt.mjs  # 系统提示词装配
     tool-catalog.mjs    # 工具编目与分页
@@ -37,7 +37,7 @@ presets/dsh/
 
 ## 人设正文位置
 
-`cordis.patch.yml` 里 `plugins[0].config.prefix` 就是人设全文，内容与 `presets/generic/PERSONA.md` **逐字一致**（5929 字符）。改人设时两处都要改，否则两个入口会漂移。
+`cordis.patch.yml` 里 `plugins[0].config.prefix` 就是人设全文，内容与 `presets/generic/PERSONA.md` **逐字一致**（字符数不写死，以 `node %DSH_CONFIG%\persona\loadPersona.mjs --check` 返回 `synced` 为准）。改人设时两处都要改，否则两个入口会漂移。
 
 ## 与其它 agent 的差异
 
