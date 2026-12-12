@@ -753,7 +753,7 @@ DSH 的 `tools/post-execute` 是 waterfall，签名（`@deepseek-ai/dsh-tools/sr
 - 位置 `%DSH_CONFIG%\credentials\devices.json`，**不在 git 仓库内**（`git check-ignore` 证实 `%DSH_CONFIG%\credentials\devices.json: outside repository`）。
 - 收录 6 台设备 1 个服务：iKuai 主网关、iStoreOS 旁路由、飞牛 fnOS NAS、群晖 DSM 8600T、AdGuardHome、6.00p.net 果冻面板、Lucky 反向代理。凭证来源为历史会话，已标注每条的确认状态。
 - 记录 5 项待补充字段（群晖密码明文、飞牛 SSH root 密码、Lucky 面板账号、两台设备的内网 IP、其他未检索到的设备）。
-- **内网可达验证**：通过内网 SMB 路径（`\\<内网地址>\<盘符>$\<配置根>\credentials`）访问 → `True`。
+- **内网可达验证**：通过内网 SMB 管理共享（`\\<内网地址>\<盘符>$\<配置根>\credentials`）访问 → `True`。
 - **外网不可达验证**：SMB 445 的文件共享防火墙规则仅 `Private` 配置文件生效；`cloudflared`（PID 13368）只转发 `http://127.0.0.1:18789`，不涉及 445 或该目录。
 - **ACL 加固**：`icacls /inheritance:r` 移除继承，再移除 `Authenticated Users`、`Users`、`Everyone`、`NETWORK`，最终只剩 `NT AUTHORITY\SYSTEM`、`BUILTIN\Administrators`、`%COMPUTERNAME%\%USERNAME%` 三个身份。目录与文件都做了同样处理。
 - 仓库 `.gitignore` 追加第二道防线：`credentials/`、`credentials.json`、`devices.json`、`*.credential`、`*.credentials`、`secrets.json`。

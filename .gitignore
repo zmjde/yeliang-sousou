@@ -49,3 +49,6 @@ devices.json
 *.credential
 *.credentials
 secrets.json
+
+# 本机专属文件（含本机路径、凭证库位置、推送通道，不入库）
+LOCAL.md

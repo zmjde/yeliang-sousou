@@ -16,11 +16,16 @@
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = '%DSH_CONFIG%\\yeliang-sousou\\presets\\generic';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CONFIG = process.env.DSH_CONFIG
+  || [resolve(HERE, '..'), resolve(HERE, '..', '..')].find((p) => existsSync(join(p, 'persona')))
+  || resolve(HERE, '..');
+const ROOT = join(CONFIG, 'yeliang-sousou', 'presets', 'generic');
 const PERSONA = join(ROOT, 'PERSONA.md');
-const PRESET = '%DSH_CONFIG%\\plugins\\dsh-preset-yeliang-sousou\\cordis.patch.yml';
+const PRESET = join(CONFIG, 'plugins', 'dsh-preset-yeliang-sousou', 'cordis.patch.yml');
 const COMPANIONS = [
   ['ENGINEERING-PRINCIPLES.md', '工程原则（写代码、评审、调试、设计时读）'],
   ['WRITING-RULES.md', '写作规范 Unslop（写文档、PR、commit、报告时读）'],

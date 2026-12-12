@@ -16,12 +16,17 @@
  */
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { join, basename, dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 
-const SESSION_ROOT = '%DSH_CONFIG%\\sessions';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CONFIG = process.env.DSH_CONFIG
+  || [resolve(HERE, '..'), resolve(HERE, '..', '..')].find((p) => existsSync(join(p, 'persona')))
+  || resolve(HERE, '..');
+const SESSION_ROOT = join(CONFIG, 'sessions');
 const GAP_LIMIT_MS = 3 * 60 * 1000;
 const GAP_TOLERANCE_MS = 30 * 1000; // 容差 30 秒
 

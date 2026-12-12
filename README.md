@@ -54,7 +54,6 @@
 
 ```
 AGENTS.md                     # 跨工具契约索引（规则正文在 presets/generic/PERSONA.md）
-LOCAL.md                      # 本机专属配置，不随仓库分发
 presets/
   generic/
     PERSONA.md                  # 通用人设正文（任意 agent 加载这个）
@@ -74,6 +73,8 @@ tools/                          # 把规矩变成可执行检查的两个脚本
 ```
 
 `tools/` 下两个文件是指向 `%DSH_CONFIG%\persona\` 的**硬链接**（Windows `New-Item -ItemType HardLink`），同一份内容两个路径，改任一处即同步，不会漂移。
+
+`LOCAL.md` 是跑 DSH 的机器上自建的本机配置文件（本机路径、凭证库位置、推送通道），**不入库**，仓库里没有它，`.gitignore` 已排除。文档里的 `%DSH_CONFIG%`、`%DSH_INSTALL%`、`%DSH_BACKUP%`、`%USERPROFILE%` 是目录占位符，映射同样写在 `LOCAL.md`。
 
 ## 为什么规矩要配脚本
 
