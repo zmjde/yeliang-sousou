@@ -128,7 +128,7 @@ node %DSH_CONFIG%\persona\loadPersona.mjs --check    # 只校验漂移，不一�
 1. 写 `presets/generic/PERSONA.md`
 2. 同步 `presets/dsh/cordis.patch.yml` 的 `prefix`（YAML 缩进 16 空格）
 3. 同步 `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou\cordis.patch.yml`
-4. 跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --check`，必须返回 `synced`
+4. 跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --check`，必须返回 `synced`（同时校验仓库版 cordis 与 AGENTS 同哈希）
 5. 提交：`git add -A`，再 `git commit`；提交信息写清这一轮改了哪几条规则，未提交的改动不算基线
 
 第 4 步是硬门禁，漂移会以退出码 1 暴露出来，不靠肉眼比对。

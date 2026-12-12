@@ -26,6 +26,9 @@ const CONFIG = process.env.DSH_CONFIG
 const ROOT = join(CONFIG, 'yeliang-sousou', 'presets', 'generic');
 const PERSONA = join(ROOT, 'PERSONA.md');
 const PRESET = join(CONFIG, 'plugins', 'dsh-preset-yeliang-sousou', 'cordis.patch.yml');
+const REPO_PRESET = join(CONFIG, 'yeliang-sousou', 'presets', 'dsh', 'cordis.patch.yml');
+const REPO_AGENTS = join(CONFIG, 'yeliang-sousou', 'AGENTS.md');
+const LIVE_AGENTS = join(CONFIG, 'AGENTS.md');
 const COMPANIONS = [
   ['ENGINEERING-PRINCIPLES.md', '工程原则（写代码、评审、调试、设计时读）'],
   ['WRITING-RULES.md', '写作规范 Unslop（写文档、PR、commit、报告时读）'],
@@ -52,23 +55,28 @@ const lineCount = persona.split('\n').length;
 const sections = persona.split('\n').filter((l) => /^## /.test(l)).map((l) => l.replace(/^## /, '').trim());
 
 // 与 preset prefix 比对，确认两处没漂移
-let presetSync = 'unknown';
-let presetChars = 0;
-if (existsSync(PRESET)) {
-  const yml = readFileSync(PRESET, 'utf8');
-  // 粗略提取 prefix 块：从 "prefix: |" 到下一个同级 "- id:" 行，去掉 16 空格缩进
+function readPresetPrefix(file) {
+  if (!existsSync(file)) return { state: 'missing', chars: 0 };
+  const yml = readFileSync(file, 'utf8');
+  // 粗略提取 prefix 块：从 "prefix: |" 到下一个同级 "- id:" 行，去掉缩进
   const m = yml.match(/^(\s+)prefix: \|\n([\s\S]*?)(?=^\s+- id: )/m);
-  if (m) {
-    const indent = m[1].length + 2;
-    const body = m[2].split('\n')
-      .map((l) => (l.trim() === '' ? '' : l.slice(indent)))
-      .join('\n')
-      .trim();
-    presetChars = body.length;
-    presetSync = body === persona ? 'synced' : 'DRIFTED';
-  } else {
-    presetSync = 'unparsed';
-  }
+  if (!m) return { state: 'unparsed', chars: 0 };
+  const indent = m[1].length + 2;
+  const body = m[2].split('\n')
+    .map((l) => (l.trim() === '' ? '' : l.slice(indent)))
+    .join('\n')
+    .trim();
+  return { state: body === persona ? 'synced' : 'DRIFTED', chars: body.length };
+}
+
+const preset = readPresetPrefix(PRESET);
+const repoPreset = readPresetPrefix(REPO_PRESET);
+
+let agentsState = 'unknown';
+if (existsSync(REPO_AGENTS) && existsSync(LIVE_AGENTS)) {
+  agentsState = readFileSync(REPO_AGENTS).equals(readFileSync(LIVE_AGENTS)) ? 'same' : 'DRIFTED';
+} else if (existsSync(REPO_AGENTS)) {
+  agentsState = 'no-live-copy';
 }
 
 const report = [];
@@ -78,7 +86,9 @@ report.push(`大小    ${persona.length} 字符 / ${lineCount} 行`);
 report.push(`指纹    sha256:${sha}`);
 report.push(`修改    ${mtime}`);
 report.push(`章节    ${sections.length} 个：${sections.join(' / ')}`);
-report.push(`同步    ${presetSync}${presetChars ? `（preset prefix ${presetChars} 字符）` : ''}`);
+report.push(`同步    ${preset.state}${preset.chars ? `（preset prefix ${preset.chars} 字符）` : ''}`);
+report.push(`仓库版  ${repoPreset.state}（presets/dsh/cordis.patch.yml）`);
+report.push(`契约    AGENTS.md ${agentsState}`);
 report.push('');
 report.push('════════ 配套文件（按需读取，不常驻）════════');
 for (const [name, desc] of COMPANIONS) {
@@ -93,7 +103,11 @@ for (const [name, desc] of COMPANIONS) {
 
 if (mode === 'check') {
   console.log(report.join('\n'));
-  if (presetSync !== 'synced') fail(`人设与 preset prefix 不一致（${presetSync}），需要重新同步`);
+  const problems = [];
+  if (preset.state !== 'synced') problems.push(`人设与活 preset prefix 不一致（${preset.state}）`);
+  if (repoPreset.state !== 'synced') problems.push(`仓库版 cordis prefix 不一致（${repoPreset.state}）`);
+  if (agentsState === 'DRIFTED') problems.push('仓库 AGENTS.md 与活文件不一致');
+  if (problems.length) fail(`${problems.join('；')}，需要重新同步`);
   console.log('\n[loadPersona] 一致性校验通过。');
   process.exit(0);
 }
