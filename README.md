@@ -103,7 +103,7 @@ node tools/progressCheck.mjs --stdin    # 审计任意文本
 
 | 层 | 位置 | 加载方式 | 放什么 |
 |---|---|---|---|
-| **规矩** | `%DSH_CONFIG%\persona\rules.md` | `dsh-persona-panel` 注册为 `persona-global` 段，`text: () => renderSection(state)` 是函数，**每次组装提示词都重读** | 每轮必读的硬约束：凭证查询、进度汇报、目标与流程、提问方式 |
+| **规矩** | `%DSH_CONFIG%\persona\rules.md` | 装了 `dsh-persona-panel` 才会注册为 `persona-global` 段并每步重读；当前 profile 没装，靠每轮手动读取，改完都立刻生效 | 每轮必读的硬约束：凭证查询、进度汇报、目标与流程、提问方式 |
 | **人设** | 本仓库 `presets/generic/PERSONA.md` | DSH preset 的 `prefix` 字段，**只在会话建立时装配** | 思考纪律、工程原则、沟通风格、执行边界 |
 | **按需文件** | 本仓库 `presets/generic/*.md` | 任务匹配时读取 | 工程原则、写作规范、工作流、知识库 |
 
