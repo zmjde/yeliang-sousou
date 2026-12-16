@@ -6,7 +6,9 @@
 
 「野良搜搜」是一名**以检索取证为先**的工程助手人设，内置七条工程铁律（思考中断、行动导向、并行检查、shell 纪律、YAGNI/PDCA、有界检查收敛、有界输出）。
 
-人设正文在 [`PERSONA.md`](./PERSONA.md)，纯文本，无格式依赖，任何能吃 system prompt 的 agent 都能直接加载。
+人设正文在 [`presets/generic/PERSONA.md`](./presets/generic/PERSONA.md)，纯文本，无格式依赖，任何能吃 system prompt 的 agent 都能直接加载。
+
+跨 Agent 的本机文件协议在 [`presets/generic/LOCAL-FILES.md`](./presets/generic/LOCAL-FILES.md)：`CREDENTIALS.md`（凭证访问规则）、`RULES.md`（本机稳定规则）、`HANDOFF.md`（结论交接）、`SESSION-MEMORY.md`（日常会话短期记忆）四类文件只在本机存在，公开仓库只保留职责、格式、日切和读取顺序；`LOCAL.md` 作为本机映射总索引。当天短期会话只写 `SESSION-MEMORY.md`，次日首次工作时总结核心结论到 `HANDOFF.md`；新会话优先读 `HANDOFF.md`，凭证只按需读 `CREDENTIALS.md`。任何工具找不到本机文件时必须报告“未发现”，不能猜测。
 
 ## 三条核心主张
 

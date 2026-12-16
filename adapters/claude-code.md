@@ -28,6 +28,10 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude" | Out-Null
 Get-Content C:\path\to\yeliang-sousou\presets\generic\PERSONA.md | Add-Content "$env:USERPROFILE\.claude\CLAUDE.md"
 ```
 
+## 本机四类文件
+
+如需恢复跨会话上下文，先读取本机 `RULES.md` 与 `HANDOFF.md`，按需读取 `SESSION-MEMORY.md`；只有实际需要凭证时才读取 `CREDENTIALS.md` 和 `LOCAL.md`。这些文件不在公开仓库中；缺失时报告未发现，不创建猜测内容。完整协议见 [`presets/generic/LOCAL-FILES.md`](../presets/generic/LOCAL-FILES.md)。
+
 ## 注意事项
 
 - `PERSONA.md` 里提到的 `web_search`、`web_fetch`、`fact_register` 是 DSH 的工具名。Claude Code 里对应的是 `WebSearch`、`WebFetch`；`fact_register` 没有直接替代，可忽略该条或换成写在回复里。

@@ -25,6 +25,10 @@ mkdir -p ~/.codex
 cat /path/to/yeliang-sousou/presets/generic/PERSONA.md >> ~/.codex/AGENTS.md
 ```
 
+## 本机四类文件
+
+如需恢复上下文，先读取本机 `RULES.md` 与 `HANDOFF.md`，按需读取 `SESSION-MEMORY.md`；只有实际需要凭证时才读取 `CREDENTIALS.md` 和 `LOCAL.md`。这些文件不在公开仓库中；缺失时报告未发现，不创建猜测内容。完整协议见 [`presets/generic/LOCAL-FILES.md`](../presets/generic/LOCAL-FILES.md)。
+
 ## 工具名映射
 
 | PERSONA.md 里写的 | Codex CLI 里的 |
