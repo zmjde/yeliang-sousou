@@ -2,6 +2,19 @@
 
 Claude Code 从项目根目录的 `CLAUDE.md`（或用户级 `~/.claude/CLAUDE.md`）读取常驻指令。
 
+## 必需的本机启动配置
+
+每台机器在用户级 `~/.claude/CLAUDE.md` 中配置一次私密根目录（绝对路径只留在本机，不提交项目）：
+
+```markdown
+本机私密根目录：<PRIVATE_ROOT 的本机绝对路径>
+每轮读取该目录 RULES.md 与 HANDOFF.md；先处理 HANDOFF 标出的待交接项，再读当天 SESSION-MEMORY.md 中所有未结束及当前相关条目（不覆盖同日其他会话）。只有任务确需凭证时才读 CREDENTIALS.md；需定位规则时才读 LOCAL.md。不得扫描其他目录或猜路径；不可访问时报告未配置/不可访问。按仓库 presets/generic/LOCAL-FILES.md 执行。
+```
+
+将真实路径只填入本机 `~/.claude/CLAUDE.md`，不要填入项目级 `CLAUDE.md` 或提交公开仓库。
+
+将 `<PRIVATE_ROOT>` 替换为本机私密目录，勿把含真实路径的用户级文件复制到项目仓库或公开分享。用户级指令加载后才算启用；仅安装仓库 adapter 不会自动读取私密文件。
+
 ## 项目级（推荐）
 
 在项目根目录建 `CLAUDE.md`，把人设正文贴进去：
@@ -28,9 +41,9 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude" | Out-Null
 Get-Content C:\path\to\yeliang-sousou\presets\generic\PERSONA.md | Add-Content "$env:USERPROFILE\.claude\CLAUDE.md"
 ```
 
-## 本机四类文件
+## 私密文件协议
 
-如需恢复跨会话上下文，先读取本机 `RULES.md` 与 `HANDOFF.md`，按需读取 `SESSION-MEMORY.md`；只有实际需要凭证时才读取 `CREDENTIALS.md` 和 `LOCAL.md`。这些文件不在公开仓库中；缺失时报告未发现，不创建猜测内容。完整协议见 [`presets/generic/LOCAL-FILES.md`](../presets/generic/LOCAL-FILES.md)。
+每轮读取顺序和日切状态以用户级启动规则中配置的本机私密根目录为准，详见 [`presets/generic/LOCAL-FILES.md`](../presets/generic/LOCAL-FILES.md)。本机用户级 `CLAUDE.md` 已配置必读步骤时，不要在项目文件重复第二套路径或规则；缺失时报告未配置，不猜路径。
 
 ## 注意事项
 

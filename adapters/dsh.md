@@ -2,6 +2,12 @@
 
 `presets/dsh/` 是一个完整的 DSH agent preset bundle。
 
+## 跨 Agent 私密文件接入（必须单独配置）
+
+DSH 的 preset prefix 是会话创建时的快照，不能代替每轮读取本机文件。将本机私密根目录与加载流程放在本机 DSH 用户级/配置级启动指令（例如 DSH 实际加载的本机 `AGENTS.md`，或 `LOCAL.md` 指向的每轮规则）；真实绝对路径不得写入公开 preset 或仓库文件。启动规则至少要求：每轮读私密根目录的 `RULES.md`、`HANDOFF.md`，检查待交接日期条目，再读当天 `SESSION-MEMORY.md`；仅在任务需凭证时读 `CREDENTIALS.md`，需解析位置时读 `LOCAL.md`。路径未配置或不可访问时报告，不搜索磁盘。
+
+在每台机器的 DSH 本机用户级启动规则（例如实际注入的本机 `AGENTS.md`）中填写 `<PRIVATE_ROOT>` 的真实绝对路径；只在本机设置中替换，不要把替换后的路径复制到项目规则或提交。该用户级文件不得提交或复制进项目。占位模板与日切流程见仓库 `presets/generic/LOCAL-FILES.md`。用户级配置必须在 DSH 实际运行时验证确已注入；安装 bundle 或查看本 adapter 本身不会自动加载私密文件。
+
 ## 安装
 
 把 `presets/dsh/` 整个目录放到 DSH 的 plugins 目录，然后在 profile 的 `package.json` 里加依赖，或者直接用 plugin_manager 安装本地包：

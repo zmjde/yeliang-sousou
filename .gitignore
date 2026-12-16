@@ -50,9 +50,12 @@ devices.json
 *.credentials
 secrets.json
 
-# 本机专属文件（含本机路径、凭证库位置、推送通道，不入库）
-LOCAL.md
-CREDENTIALS.md
-RULES.md
-HANDOFF.md
-SESSION-MEMORY.md
+# 本机私密内容：实际私密根目录应位于仓库外并由本机用户规则定位。
+# 兼容旧部署：仓库根的这些文件可能包含本机隐私，只排除普通未跟踪文件。
+# .gitignore 不是权限控制，不能保护已跟踪文件或抵挡 git add -f。
+/.local-private/
+/LOCAL.md
+/CREDENTIALS.md
+/RULES.md
+/HANDOFF.md
+/SESSION-MEMORY.md

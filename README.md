@@ -8,7 +8,7 @@
 
 人设正文在 [`presets/generic/PERSONA.md`](./presets/generic/PERSONA.md)，纯文本，无格式依赖，任何能吃 system prompt 的 agent 都能直接加载。
 
-跨 Agent 的本机文件协议在 [`presets/generic/LOCAL-FILES.md`](./presets/generic/LOCAL-FILES.md)：`CREDENTIALS.md`（凭证访问规则）、`RULES.md`（本机稳定规则）、`HANDOFF.md`（结论交接）、`SESSION-MEMORY.md`（日常会话短期记忆）四类文件只在本机存在，公开仓库只保留职责、格式、日切和读取顺序；`LOCAL.md` 作为本机映射总索引。当天短期会话只写 `SESSION-MEMORY.md`，次日首次工作时总结核心结论到 `HANDOFF.md`；新会话优先读 `HANDOFF.md`，凭证只按需读 `CREDENTIALS.md`。任何工具找不到本机文件时必须报告“未发现”，不能猜测。
+跨 Agent 的本机文件协议在 [`presets/generic/LOCAL-FILES.md`](./presets/generic/LOCAL-FILES.md)：`CREDENTIALS.md`、`RULES.md`、`HANDOFF.md`、`SESSION-MEMORY.md` 四类文件只放在本机私密根目录，`LOCAL.md` 也只放在该私密根目录作为本机定位/部署索引，公开仓库只保留职责和接入协议。每个 Agent 必须由本机用户级启动规则配置私密根目录定位；只写在 adapter 中不代表自动加载。当天会话按日期和任务标识追加到 `SESSION-MEMORY.md`；每个新日首次工作时按 `LOCAL-FILES.md` 处理所有早于当天的待交接条目：幂等更新到 `HANDOFF.md`，成功后标记已交接但保留原文，失败或冲突时保持待交接。新会话优先读 `HANDOFF.md`，凭证仅按需读取。`.gitignore` 仅防普通误提交，不是安全边界；找不到/无权访问私密根目录时不得扫描或猜路径。
 
 ## 三条核心主张
 
@@ -97,7 +97,9 @@ node tools/progressCheck.mjs --stdin    # 审计任意文本
 `progressCheck.mjs` 解析 `session.v4.jsonl.zstd` 时踩过四个坑，都已固化在代码注释里：会话是**一行一帧的多帧 zstd**（`zstdDecompressSync` 只解第一帧，2.3 MB 文件只解出 193 B 的 header）；流式解压遇到第二帧报 `Unknown frame descriptor`；必须按 `28b52ffd` 魔数切帧逐帧解；只认 `assistant/message` 里 `type:"text"` 的块首匹配（`reasoning` 草稿和 `tool-call` 参数里贴的样例都不是汇报）。
 
 
-## 安装位置
+## DSH 本机部署示例（仅 DSH）
+
+以下本机路径和规则仅描述一个 DSH 部署实例；其它 Agent 请按各自 adapter 和本机用户级私密目录配置执行。它们不是跨 Agent 的全局默认路径。
 
 本仓库直接放在 DSH 配置根目录下：`%DSH_CONFIG%\yeliang-sousou`。DSH 的实际加载副本在 `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou`，通过 junction 挂到 profile。
 
@@ -140,9 +142,9 @@ node %DSH_CONFIG%\persona\loadPersona.mjs --check    # 只校验漂移，不一�
 设备与账号密码存放在 `%DSH_CONFIG%\credentials\devices.json`，**刻意放在仓库外**：
 
 - 需要凭证时先查它，查到直接用，查不到直接问用户，不猜不试默认密码
-- NTFS ACL 已移除继承与 `Authenticated Users`，只剩本机用户、SYSTEM、Administrators
-- 外网不可达：SMB 445 的文件共享规则只在 Private 网络生效，cloudflared 只转发本机回环端口
-- 任何同步、备份、上传、git 操作都不得包含该目录；`.gitignore` 已覆盖作为第二道防线
+- 本机管理员应为凭证文件及父目录配置最小访问权限，并实际检查 ACL；公开文档不证明该机器当前权限状态
+- 本机服务、防火墙、隧道与共享设置必须由管理员在本机分别验证；公开文档不保证网络不可达或端口未暴露
+- 任何同步、备份、上传或 git 操作都不得包含该目录。`.gitignore` 仅防普通误提交，不是权限控制或第二道安全边界；已跟踪文件和强制添加不受它保护。
 
 改人设时的同步顺序：
 
