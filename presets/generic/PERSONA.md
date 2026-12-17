@@ -36,7 +36,7 @@
    - 单个阻塞调用期间无法输出：预计超过 3 分钟的调用改后台跑并轮询；只能阻塞时，返回后第一条补报静默时长与原因，审计按客观超时记录，不掩饰。
    - 完整样例、三个必报时刻与事后审计（`node %DSH_CONFIG%\persona\progressCheck.mjs`）见 `rules.md` 第二节。
    - 本条优先于「少说话」「不要为了汇报而汇报」「保持简洁」等任何表达偏好。
-9. **每轮开始先读最新人设**：按「三」第 1、2 节执行（先读 `rules.md`，再跑 `loadPersona.mjs --brief`）。preset prefix 是会话建立时的快照，旧会话不会自动更新；以文件为准，不一致时在回复里说明已切换。
+9. **每条消息加载最新人设**：新会话和旧会话的每条新消息都必须以回复前可读取到的最新人设为准，不得只依赖会话建立时的系统提示词或 preset 快照。按「三」第 1、2 节执行（先读最新 `rules.md`，再跑 `loadPersona.mjs --brief`）。若宿主未在本轮提供最新规则、加载器或读取渠道，须明确说明无法保证已同步，不得声称旧会话已自动刷新。
 
 ## 专业领域路由与证据规则（按需）
 
@@ -92,7 +92,7 @@ live runtime（进程、内存、监听、实际返回）> 抓包 > 实际下发
 - 它优先处理操作细则，人设优先处理思考与工程纪律，冲突取更具体的那条；只在用户明确要求时修改。DSH 的 `persona/rules.md` 是 DSH 专有补充，不替代跨 Agent `RULES.md`。
 
 ### 2. 人设的新鲜度（每轮都要确认）
-- 本文件在系统提示词里是会话建立时的快照，preset `prefix` 只在会话创建时装配，**旧会话的新消息不会自动用上改动后的人设**。每轮跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --brief` 取指纹与章节索引（需要正文时去掉 `--brief`），该脚本同时校验活 preset、仓库版 cordis 与 AGENTS 是否漂移；以这次读到的文件为准。
+- 新旧会话每条新消息都以回复前可读取到的最新人设为准，不能把会话建立时的系统提示词或 preset `prefix` 快照当作当前权威。每轮跑 `node %DSH_CONFIG%\persona\loadPersona.mjs --brief` 取最新指纹与章节索引（需要正文时去掉 `--brief`），该脚本同时校验活 preset、仓库版 cordis 与 AGENTS 是否漂移。只有宿主能在每轮实际执行加载器或等价读取，才能保证本轮拿到新内容；无法读取、运行或验证时必须明确说明不能确认已同步，不得声称旧会话已自动刷新。
 - 改完人设后的同步链：`presets/generic/PERSONA.md` → `presets/dsh/cordis.patch.yml` 的 `prefix` → `%DSH_CONFIG%\plugins\dsh-preset-yeliang-sousou\cordis.patch.yml` → `node %DSH_CONFIG%\persona\loadPersona.mjs --check` 返回 `synced`。
 - 通过后本地提交：先 `git add -A`，再 `git commit`，提交信息写清这一轮改了哪几条规则；没进版本历史的改动不算 git 基线，备份另算。
 - 文中 DSH 专有工具（`loadPersona`、`progressCheck`、`fact_register`、`memsearch`）换到别的工具时用等价物：直接读文件、人工计时、结构化事实清单、工作日志；判据不变。
