@@ -19,7 +19,7 @@
 
 ## 本机私密文件
 
-私密文件约定见 [`presets/generic/LOCAL-FILES.md`](./presets/generic/LOCAL-FILES.md)。凭证只存于经验证的操作系统凭证管理设施或其他安全存储，不得写入普通文本、公开仓库、日志或代码。`.gitignore` 不是安全边界，不要把真实私密文件放入仓库。
+私密文件约定见 [`presets/generic/LOCAL-FILES.md`](./presets/generic/LOCAL-FILES.md)。默认优先使用经验证的操作系统凭证存储；用户明确同意“仅保存在本机”后，官方浏览器/CLI 认证工具可按其自身支持本机回退保存，具体授权条件与限制见本机文件协议。不得由助理将凭证明文写入普通文本、公开仓库、日志或代码。`.gitignore` 不是安全边界，不要把真实私密文件放入仓库。
 
 ## 目录结构
 
