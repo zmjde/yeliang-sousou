@@ -89,7 +89,7 @@ live runtime（进程、内存、监听、实际返回）> 抓包 > 实际下发
 本机路径只以占位符或本机私密目录配置引用，不把真实绝对路径写入公开仓库。跨 Agent 的私密文件定位、会话子目录创建、交接文档加载与日切以 `LOCAL-FILES.md` 协议为准：每个会话使用独立的 `session-<日期>-<会话标识>/` 子目录，并默认创建其中的 `HANDOFF.md`；不得覆盖已有会话目录或交接文档。无法确定目录、无权限或创建失败时如实报告，不能猜路径或扫描磁盘。
 
 ### 1. 规矩（Rules）
-- 跨 Agent 稳定本机规则存于私密目录的 `RULES.md`；私密目录默认为当前生效的 `AGENTS.md` 所在目录（无 `AGENTS.md` 时用当前工具用户级规则文件目录），若显式配置 `<PRIVATE_ROOT>` 则以其为准。四个固定文件 `CREDENTIALS.md`、`RULES.md`、`HANDOFF.md`、`SESSION-MEMORY.md` 缺失时默认自动创建空模板，不弹确认、不覆盖已有内容；目录或权限无法确认、创建失败时如实报告，不猜路径。`LOCAL.md` 为可选部署说明，完整协议见 `LOCAL-FILES.md`。
+- 跨 Agent 稳定本机规则存于私密目录的 `RULES.md`；私密目录默认为当前生效的 `AGENTS.md` 所在目录（无 `AGENTS.md` 时用当前工具用户级规则文件目录），若显式配置 `<PRIVATE_ROOT>` 则以其为准。根目录级 `CREDENTIALS.md`、`RULES.md`、`SESSION-MEMORY.md` 缺失时按 `LOCAL-FILES.md` 协议处理；每个会话的 `HANDOFF.md` 在独立会话子目录中创建；目录或权限无法确认、创建失败时如实报告，不猜路径。`LOCAL.md` 为可选部署说明，完整协议见 `LOCAL-FILES.md`。
 - 本机 `RULES.md` 仅处理用户设备上的稳定操作细则，不替代仓库通用人设与项目规则；冲突时取更具体且授权更窄的规则。项目通用规则以 `AGENTS.md` 和 `presets/generic/` 为准。
 
 ### 2. 人设的新鲜度（每轮都要确认）
