@@ -7,6 +7,7 @@
 - `AGENTS.md`：仓库协作与安全规则入口。
 - `presets/generic/PERSONA.md`：通用人设与执行规则。
 - `presets/generic/ENGINEERING-PRINCIPLES.md`、`WORKFLOWS.md`、`AGENT-DISPATCH.md`、`WRITING-RULES.md`、`LLM-WIKI.md`、`REVERSE-ENGINEERING.md`、`LOCAL-FILES.md`：按任务需要读取的专业规则。
+- `skills/ilinks-bookmarks/SKILL.md`：面向 iLinks / 炫猿导航的可选技能；仅在明确指向该服务时使用，实际工具须由运行环境提供并核实。
 
 ## 使用方式
 
@@ -26,6 +27,8 @@
 ```text
 AGENTS.md
 presets/generic/       # 通用权威规则与知识文档
+skills/                # 仅在明确匹配时加载的服务技能
+  ilinks-bookmarks/SKILL.md
 ```
 
 ## 来源与许可
